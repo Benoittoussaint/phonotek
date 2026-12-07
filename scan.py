@@ -417,8 +417,10 @@ def scan(log=print):
                 continue
             key = slug(info["artist"] + " " + info["album"])
             if key in by_key:                      # même album dans un autre dossier
+                already = rel in by_key[key].get("discFolders", [])
                 if merge_disc(by_key[key], rel, info):
-                    log("  + CD supplémentaire : %s - %s" % (info["artist"], info["album"]))
+                    if not already:
+                        log("  + CD supplémentaire : %s - %s" % (info["artist"], info["album"]))
                 else:
                     by_key[key].setdefault("duplicates", []).append(rel)
                 seen.add(rel)
