@@ -50,7 +50,7 @@ def main(backup_dir, target_dir):
         target = os.path.join(target_dir, name)
         temp_target = os.path.join(target_dir, ".phonotek-" + name)
         shutil.copyfile(fixed, temp_target)
-        if os.path.getsize(temp_target) != os.path.getsize(fixed):
+        if not ca.same_content(temp_target, fixed):
             os.remove(temp_target)
             sys.exit("ARRÊT : copie incomplète de %s sur l'Eversolo." % name)
         os.replace(temp_target, target)

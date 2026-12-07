@@ -16,6 +16,18 @@ import sys
 import tempfile
 
 
+def same_content(a, b):
+    """Compare deux fichiers octet par octet (sert à relire ce qui a été écrit sur l'Eversolo)."""
+    import hashlib
+    def h(p):
+        d = hashlib.sha256()
+        with open(p, "rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                d.update(block)
+        return d.hexdigest()
+    return os.path.getsize(a) == os.path.getsize(b) and h(a) == h(b)
+
+
 def read_chunks(path):
     """Liste des blocs RIFF : (identifiant, position des données, taille)."""
     chunks = []
@@ -109,7 +121,7 @@ def main(backup_dir, target_dir, artist):
         target = os.path.join(target_dir, name)
         temp_target = os.path.join(target_dir, ".phonotek-" + name)
         shutil.copyfile(fixed, temp_target)
-        if os.path.getsize(temp_target) != os.path.getsize(fixed):
+        if not same_content(temp_target, fixed):
             os.remove(temp_target)
             sys.exit("ARRÊT : copie incomplète de %s sur l'Eversolo." % name)
         os.replace(temp_target, target)

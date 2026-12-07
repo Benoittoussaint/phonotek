@@ -49,7 +49,7 @@ def main(folder, spec_file):
         new_name = "%02d %s.wav" % (n, safe(title))
         tmp_target = os.path.join(folder, ".phonotek-" + new_name)
         shutil.copyfile(work, tmp_target)
-        if os.path.getsize(tmp_target) != os.path.getsize(work):
+        if not ca.same_content(tmp_target, work):
             os.remove(tmp_target)
             sys.exit("ARRÊT : copie incomplète de %s." % new_name)
         os.replace(tmp_target, os.path.join(folder, new_name))
